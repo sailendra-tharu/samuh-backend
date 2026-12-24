@@ -11,6 +11,8 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmitOnError": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
 
     "moduleDetection": "force",
     "isolatedModules": true
