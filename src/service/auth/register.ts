@@ -1,6 +1,6 @@
-import { pool } from '../../config/db';
+import { pool } from '../../config/db.ts';
 import bcrypt from 'bcrypt';
-import type { RegisterInput } from '../../schema/auth/auth';
+import type { RegisterInput } from '../../schema/auth/auth.ts';
 
 export const RegisterService = async (data: RegisterInput) => {
   const { name, email, password } = data;
