@@ -7,7 +7,7 @@ export const LoginController = async (req: Request, res: Response) => {
   const validationResult = LoginSchema.safeParse(req.body);
   if (!validationResult.success) {
     return res.status(400).json({
-      message: 'Invalid input data',
+      message: 'Invalid Input data',
       errors: validationResult.error.issues,
     });
   }
