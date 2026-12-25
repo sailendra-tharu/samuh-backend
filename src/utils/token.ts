@@ -1,12 +1,4 @@
 import jwt from 'jsonwebtoken';
-import type { CookieOptions } from 'express';
-
-const cookieOptions: CookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
-  maxAge: 60 * 60 * 1000,
-};
 
 export const generateToken = (userId: string): string => {
   const secret = process.env.JWT_SECRET;
@@ -19,5 +11,3 @@ export const generateToken = (userId: string): string => {
     expiresIn: '1h',
   });
 };
-
-export { cookieOptions };
