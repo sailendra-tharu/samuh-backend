@@ -1,5 +1,7 @@
 import type { Request, Response } from 'express';
+
 import { SavingSchema } from '../../schema/saving/saving.ts';
+
 import {
   SavingService,
   SavingListService,
@@ -7,6 +9,7 @@ import {
   DeleteSavingService,
 } from '../../service/saving/saving.ts';
 
+// CREATE SAVING
 export const SavingController = async (req: Request, res: Response) => {
   try {
     const validationResult = SavingSchema.safeParse(req.body);
@@ -24,8 +27,15 @@ export const SavingController = async (req: Request, res: Response) => {
       message: 'Saving created successfully',
       data: saving,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Saving Controller Error:', error);
+
+    // Foreign key violation: Member does not exist
+    if (error.code === '23503') {
+      return res.status(400).json({
+        message: 'Member does not exist. Please select a valid member.',
+      });
+    }
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -33,6 +43,7 @@ export const SavingController = async (req: Request, res: Response) => {
   }
 };
 
+// GET ALL SAVINGS
 export const SavingListController = async (_req: Request, res: Response) => {
   try {
     const savings = await SavingListService();
@@ -50,6 +61,7 @@ export const SavingListController = async (_req: Request, res: Response) => {
   }
 };
 
+// UPDATE SAVING
 export const UpdateSavingController = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -75,8 +87,15 @@ export const UpdateSavingController = async (req: Request, res: Response) => {
       message: 'Saving updated successfully',
       saving,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Update Saving Controller Error:', error);
+
+    // Foreign key violation: Member does not exist
+    if (error.code === '23503') {
+      return res.status(400).json({
+        message: 'Member does not exist. Please select a valid member.',
+      });
+    }
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -84,6 +103,7 @@ export const UpdateSavingController = async (req: Request, res: Response) => {
   }
 };
 
+// DELETE SAVING
 export const DeleteSavingController = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;

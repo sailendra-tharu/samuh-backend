@@ -47,9 +47,11 @@ export const SavingListService = async () => {
   const result = await pool.query(
     `SELECT
       saving.*,
-      members.name AS member_name
+      members.name AS member_name,
+      members.group AS member_group
     FROM saving
-    INNER JOIN members ON saving.member_id = members.id
+    INNER JOIN members
+      ON saving.member_id = members.id
     ORDER BY saving.date DESC, saving.id DESC`
   );
 
@@ -107,5 +109,5 @@ export const DeleteSavingService = async (id: number) => {
     [id]
   );
 
-  return result.rowCount !== 0;
+  return (result.rowCount ?? 0) > 0;
 };
