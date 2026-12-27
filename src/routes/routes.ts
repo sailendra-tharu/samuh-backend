@@ -13,6 +13,12 @@ import {
   SavingListController,
   UpdateSavingController,
 } from '../controller/saving/saving.ts';
+import {
+  DeleteLoanController,
+  LoanController,
+  LoanListController,
+  UpdateLoanController,
+} from '../controller/loan/loan.ts';
 
 const router = express.Router();
 
@@ -28,5 +34,10 @@ router.post('/saving', SavingController);
 router.get('/saving', SavingListController);
 router.put('/saving/:id', UpdateSavingController);
 router.delete('/saving/:id', DeleteSavingController);
+
+router.post('/loan', LoanController);
+router.get('/loan', LoanListController);
+router.put('/loan/:id', UpdateLoanController);
+router.delete('/loan/:id', DeleteLoanController);
 
 export default router;
