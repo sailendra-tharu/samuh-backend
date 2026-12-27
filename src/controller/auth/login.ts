@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
+import { generateToken } from '../../utils/token.ts';
 import { LoginSchema } from '../../schema/auth/auth.ts';
 import { LoginService } from '../../service/auth/login.ts';
-import { generateToken } from '../../utils/token.ts';
 
 export const LoginController = async (req: Request, res: Response) => {
   const validationResult = LoginSchema.safeParse(req.body);
