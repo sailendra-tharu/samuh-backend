@@ -1,4 +1,5 @@
 import express from 'express';
+import { memberDocumentUpload } from '../config/multer.ts';
 import { RegisterController } from '../controller/auth/register.ts';
 import { LoginController } from '../controller/auth/login.ts';
 import {
@@ -26,8 +27,8 @@ router.post('/register', RegisterController);
 router.post('/login', LoginController);
 
 router.get('/members', MembersListController);
-router.post('/members', MembersController);
-router.put('/members/:id', UpdateMemberController);
+router.post('/members', memberDocumentUpload, MembersController);
+router.put('/members/:id', memberDocumentUpload, UpdateMemberController);
 router.delete('/members/:id', DeleteMemberController);
 
 router.post('/saving', SavingController);

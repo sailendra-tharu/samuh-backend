@@ -1,11 +1,38 @@
 import type { Request, Response } from 'express';
-import { MembersSchema } from '../../schema/members/members.ts';
 import {
+  MembersSchema,
+  UpdateMembersSchema,
+} from '../../schema/members/members.ts';
+import {
+  CreateMemberService,
   DeleteMemberService,
-  MembersListService,
-  MembersService,
+  GetMembersService,
   UpdateMemberService,
 } from '../../service/members/members.ts';
+
+const getMemberDocuments = (req: Request) => {
+  const files = req.files as Record<string, Express.Multer.File[]> | undefined;
+  const fileUrl = (...keys: string[]) => {
+    const file = keys.map((key) => files?.[key]?.[0]).find(Boolean);
+    return file ? `/uploads/members/${file.filename}` : undefined;
+  };
+
+  return {
+    photo_url: fileUrl('photo', 'photo_url'),
+    citizenship_front_url: fileUrl(
+      'citizenship_front',
+      'citizenship_front_url'
+    ),
+    citizenship_back_url: fileUrl('citizenship_back', 'citizenship_back_url'),
+    dob_url: fileUrl('dob_document', 'dob_url'),
+  };
+};
+
+const parseMemberId = (id: string | string[]) => {
+  if (Array.isArray(id)) return null;
+  const parsed = Number(id);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+};
 
 export const MembersController = async (req: Request, res: Response) => {
   try {
@@ -18,14 +45,23 @@ export const MembersController = async (req: Request, res: Response) => {
       });
     }
 
-    const members = await MembersService(validationResult.data);
+    const member = await CreateMemberService(
+      validationResult.data,
+      getMemberDocuments(req)
+    );
 
     return res.status(201).json({
       message: 'Member created successfully',
-      data: members,
+      data: member,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Members Controller Error:', error);
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        message: 'A member with this email or phone already exists',
+      });
+    }
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -35,7 +71,7 @@ export const MembersController = async (req: Request, res: Response) => {
 
 export const MembersListController = async (_req: Request, res: Response) => {
   try {
-    const members = await MembersListService();
+    const members = await GetMembersService();
 
     return res.status(200).json({
       message: 'Members fetched successfully',
@@ -52,9 +88,10 @@ export const MembersListController = async (_req: Request, res: Response) => {
 
 export const UpdateMemberController = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = parseMemberId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Invalid member id' });
 
-    const validationResult = MembersSchema.safeParse(req.body);
+    const validationResult = UpdateMembersSchema.safeParse(req.body);
 
     if (!validationResult.success) {
       return res.status(400).json({
@@ -63,7 +100,21 @@ export const UpdateMemberController = async (req: Request, res: Response) => {
       });
     }
 
-    const member = await UpdateMemberService(Number(id), validationResult.data);
+    const documents = getMemberDocuments(req);
+    if (
+      Object.keys(validationResult.data).length === 0 &&
+      Object.values(documents).every((url) => url === undefined)
+    ) {
+      return res.status(400).json({
+        message: 'Provide member fields or documents to update',
+      });
+    }
+
+    const member = await UpdateMemberService(
+      id,
+      validationResult.data,
+      documents
+    );
 
     if (!member) {
       return res.status(404).json({
@@ -75,8 +126,14 @@ export const UpdateMemberController = async (req: Request, res: Response) => {
       message: 'Member updated successfully',
       member,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Update Member Controller Error:', error);
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        message: 'A member with this email or phone already exists',
+      });
+    }
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -86,9 +143,10 @@ export const UpdateMemberController = async (req: Request, res: Response) => {
 
 export const DeleteMemberController = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = parseMemberId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Invalid member id' });
 
-    const result = await DeleteMemberService(Number(id));
+    const result = await DeleteMemberService(id);
 
     if (!result) {
       return res.status(404).json({
@@ -99,8 +157,15 @@ export const DeleteMemberController = async (req: Request, res: Response) => {
     return res.status(200).json({
       message: 'Member deleted successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Delete Member Controller Error:', error);
+
+    if (error.code === '23503') {
+      return res.status(409).json({
+        message:
+          'Member cannot be deleted while loan or saving records reference them',
+      });
+    }
 
     return res.status(500).json({
       message: 'Internal server error',
