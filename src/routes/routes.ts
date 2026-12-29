@@ -19,11 +19,14 @@ import {
   LoanListController,
   UpdateLoanController,
 } from '../controller/loan/loan.ts';
+import { getDashboardController } from '../controller/dashboard/dashboard.ts';
 
 const router = express.Router();
 
 router.post('/register', RegisterController);
 router.post('/login', LoginController);
+
+router.get('/dashboard', getDashboardController);
 
 router.get('/members', MembersListController);
 router.post('/members', MembersController);
