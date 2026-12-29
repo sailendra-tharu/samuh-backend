@@ -1,5 +1,6 @@
 import { pool } from '../../config/db.ts';
 import type { LoanInput } from '../../schema/loan/loan.ts';
+import type { PaginationParams } from '../../utils/pagination.ts';
 
 // CREATE LOAN
 export const LoanService = async (data: LoanInput) => {
@@ -64,33 +65,45 @@ export const LoanService = async (data: LoanInput) => {
 };
 
 // GET ALL LOANS
-export const LoanListService = async () => {
-  const result = await pool.query(`
-    SELECT
-      loan.*,
-      members.name AS member_name
-    FROM loan
-    INNER JOIN members ON loan.member_id = members.id
-    ORDER BY loan.id DESC
-  `);
+export const LoanListService = async ({ limit, skip }: PaginationParams) => {
+  const [result, count] = await Promise.all([
+    pool.query(
+      `SELECT *
+       FROM loan
+       ORDER BY id DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, skip]
+    ),
+    pool.query('SELECT COUNT(*) FROM loan'),
+  ]);
 
-  return result.rows;
+  return {
+    data: result.rows,
+    totalItems: Number(count.rows[0].count),
+  };
 };
 
 // GET LOANS BY MEMBER ID
-export const LoanByMemberService = async (member_id: number) => {
-  const result = await pool.query(
-    `SELECT
-      loan.*,
-      members.name AS member_name
-     FROM loan
-     INNER JOIN members ON loan.member_id = members.id
-     WHERE loan.member_id = $1
-     ORDER BY loan.id DESC`,
-    [member_id]
-  );
+export const LoanByMemberService = async (
+  member_id: number,
+  { limit, skip }: PaginationParams
+) => {
+  const [result, count] = await Promise.all([
+    pool.query(
+      `SELECT *
+       FROM loan
+       WHERE member_id = $1
+       ORDER BY id DESC
+       LIMIT $2 OFFSET $3`,
+      [member_id, limit, skip]
+    ),
+    pool.query('SELECT COUNT(*) FROM loan WHERE member_id = $1', [member_id]),
+  ]);
 
-  return result.rows;
+  return {
+    data: result.rows,
+    totalItems: Number(count.rows[0].count),
+  };
 };
 
 // UPDATE LOAN

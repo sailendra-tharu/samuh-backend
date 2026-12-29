@@ -3,6 +3,7 @@ import type {
   MembersData,
   UpdateMembersData,
 } from '../../schema/members/members.ts';
+import type { PaginationParams } from '../../utils/pagination.ts';
 
 export type MemberDocumentUrls = Partial<{
   photo_url: string;
@@ -11,11 +12,23 @@ export type MemberDocumentUrls = Partial<{
   dob_url: string;
 }>;
 
-export const GetMembersService = async () => {
-  const result = await pool.query('SELECT * FROM members ORDER BY id DESC');
-  return result.rows;
-};
+export const GetMembersService = async ({ limit, skip }: PaginationParams) => {
+  // Fetch paginated members
+  const members = await pool.query(
+    `SELECT * FROM members
+     ORDER BY id DESC
+     LIMIT $1 OFFSET $2`,
+    [limit, skip]
+  );
 
+  // Get total members count
+  const count = await pool.query('SELECT COUNT(*) FROM members');
+
+  return {
+    data: members.rows,
+    totalItems: Number(count.rows[0].count),
+  };
+};
 export const CreateMemberService = async (
   data: MembersData,
   documents: MemberDocumentUrls = {}

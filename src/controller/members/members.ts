@@ -3,6 +3,7 @@ import {
   MembersSchema,
   UpdateMembersSchema,
 } from '../../schema/members/members.ts';
+
 import {
   CreateMemberService,
   DeleteMemberService,
@@ -10,8 +11,14 @@ import {
   UpdateMemberService,
 } from '../../service/members/members.ts';
 
+import {
+  getPaginationParams,
+  formatPaginatedResponse,
+} from '../../utils/pagination.ts';
+
 const getMemberDocuments = (req: Request) => {
   const files = req.files as Record<string, Express.Multer.File[]> | undefined;
+
   const fileUrl = (...keys: string[]) => {
     const file = keys.map((key) => files?.[key]?.[0]).find(Boolean);
     return file ? `/uploads/members/${file.filename}` : undefined;
@@ -30,10 +37,13 @@ const getMemberDocuments = (req: Request) => {
 
 const parseMemberId = (id: string | string[]) => {
   if (Array.isArray(id)) return null;
+
   const parsed = Number(id);
+
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
+// CREATE MEMBER
 export const MembersController = async (req: Request, res: Response) => {
   try {
     const validationResult = MembersSchema.safeParse(req.body);
@@ -69,13 +79,23 @@ export const MembersController = async (req: Request, res: Response) => {
   }
 };
 
-export const MembersListController = async (_req: Request, res: Response) => {
+// GET MEMBERS WITH PAGINATION
+export const MembersListController = async (req: Request, res: Response) => {
   try {
-    const members = await GetMembersService();
+    // Get page, limit
+    const pagination = getPaginationParams(
+      req.query as Record<string, unknown>
+    );
+
+    // Fetch members
+    const { data, totalItems } = await GetMembersService(pagination);
+
+    // Format pagination response
+    const response = formatPaginatedResponse(data, totalItems, pagination);
 
     return res.status(200).json({
       message: 'Members fetched successfully',
-      data: members,
+      ...response,
     });
   } catch (error) {
     console.error('Members List Controller Error:', error);
@@ -86,10 +106,14 @@ export const MembersListController = async (_req: Request, res: Response) => {
   }
 };
 
+// UPDATE MEMBER
 export const UpdateMemberController = async (req: Request, res: Response) => {
   try {
     const id = parseMemberId(req.params.id);
-    if (!id) return res.status(400).json({ message: 'Invalid member id' });
+
+    if (!id) {
+      return res.status(400).json({ message: 'Invalid member id' });
+    }
 
     const validationResult = UpdateMembersSchema.safeParse(req.body);
 
@@ -101,6 +125,7 @@ export const UpdateMemberController = async (req: Request, res: Response) => {
     }
 
     const documents = getMemberDocuments(req);
+
     if (
       Object.keys(validationResult.data).length === 0 &&
       Object.values(documents).every((url) => url === undefined)
@@ -141,10 +166,14 @@ export const UpdateMemberController = async (req: Request, res: Response) => {
   }
 };
 
+// DELETE MEMBER
 export const DeleteMemberController = async (req: Request, res: Response) => {
   try {
     const id = parseMemberId(req.params.id);
-    if (!id) return res.status(400).json({ message: 'Invalid member id' });
+
+    if (!id) {
+      return res.status(400).json({ message: 'Invalid member id' });
+    }
 
     const result = await DeleteMemberService(id);
 

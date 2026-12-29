@@ -8,6 +8,10 @@ import {
   LoanService,
   UpdateLoanService,
 } from '../../service/loan/loan.ts';
+import {
+  formatPaginatedResponse,
+  getPaginationParams,
+} from '../../utils/pagination.ts';
 
 // CREATE LOAN
 export const LoanController = async (req: Request, res: Response) => {
@@ -46,11 +50,15 @@ export const LoanController = async (req: Request, res: Response) => {
 // GET ALL LOANS
 export const LoanListController = async (req: Request, res: Response) => {
   try {
-    const result = await LoanListService();
+    const pagination = getPaginationParams(
+      req.query as Record<string, unknown>
+    );
+    const { data, totalItems } = await LoanListService(pagination);
+    const response = formatPaginatedResponse(data, totalItems, pagination);
 
     return res.status(200).json({
       message: 'Loans fetched successfully',
-      data: result,
+      ...response,
     });
   } catch (error: any) {
     return res.status(500).json({
@@ -71,11 +79,18 @@ export const LoanByMemberController = async (req: Request, res: Response) => {
       });
     }
 
-    const result = await LoanByMemberService(member_id);
+    const pagination = getPaginationParams(
+      req.query as Record<string, unknown>
+    );
+    const { data, totalItems } = await LoanByMemberService(
+      member_id,
+      pagination
+    );
+    const response = formatPaginatedResponse(data, totalItems, pagination);
 
     return res.status(200).json({
       message: 'Member loans fetched successfully',
-      data: result,
+      ...response,
     });
   } catch (error: any) {
     return res.status(500).json({

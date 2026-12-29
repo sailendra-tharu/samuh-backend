@@ -1,5 +1,6 @@
 import { pool } from '../../config/db.ts';
 import type { SavingInput } from '../../schema/saving/saving.ts';
+import type { PaginationParams } from '../../utils/pagination.ts';
 
 // CREATE SAVING
 export const SavingService = async (data: SavingInput) => {
@@ -43,19 +44,22 @@ export const SavingService = async (data: SavingInput) => {
 };
 
 // GET ALL SAVINGS
-export const SavingListService = async () => {
-  const result = await pool.query(
-    `SELECT
-      saving.*,
-      members.name AS member_name,
-      members.group AS member_group
-    FROM saving
-    INNER JOIN members
-      ON saving.member_id = members.id
-    ORDER BY saving.date DESC, saving.id DESC`
-  );
+export const SavingListService = async ({ limit, skip }: PaginationParams) => {
+  const [result, count] = await Promise.all([
+    pool.query(
+      `SELECT *
+       FROM saving
+       ORDER BY date DESC, id DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, skip]
+    ),
+    pool.query('SELECT COUNT(*) FROM saving'),
+  ]);
 
-  return result.rows;
+  return {
+    data: result.rows,
+    totalItems: Number(count.rows[0].count),
+  };
 };
 
 // UPDATE SAVING
