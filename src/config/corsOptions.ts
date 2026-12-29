@@ -2,7 +2,7 @@ import type { CorsOptions } from 'cors';
 
 const allowedOrigins: string[] = [
   'http://localhost:5173',
-  'https://yourdomain.com',
+  'https://hamro-samuh.vercel.app',
 ];
 
 export const corsOptions: CorsOptions = {
