@@ -7,7 +7,7 @@ export type PaginationParams = {
 export type PaginationMeta = {
   page: number;
   limit: number;
-  total: number;
+  totalItems: number;
   totalPages: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
@@ -53,14 +53,14 @@ export const getPaginationParams = (
 
 export const getPaginationMeta = (
   { page, limit }: PaginationParams,
-  total: number
+  totalItems: number
 ): PaginationMeta => {
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = Math.ceil(totalItems / limit);
 
   return {
     page,
     limit,
-    total,
+    totalItems,
     totalPages,
     hasNextPage: page < totalPages,
     hasPreviousPage: page > 1 && totalPages > 0,
