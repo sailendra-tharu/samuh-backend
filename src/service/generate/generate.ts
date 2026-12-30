@@ -10,12 +10,13 @@ export const generateSavingReportService = async () => {
   try {
     await client.query('BEGIN');
 
-    await client.query(`
-      UPDATE saving
-      SET fine_paid = COALESCE(fine_paid, 0) + fine,
-          fine = 0
-      WHERE fine > 0
-    `);
+    const updated = await client.query(`
+  UPDATE saving
+  SET fine_paid = COALESCE(fine_paid, 0) + fine,
+      fine = 0
+  WHERE fine > 0
+`);
+    console.log('Fines moved:', updated.rowCount);
 
     const { rows } = await client.query(`
       SELECT s.id, to_char(s.date, 'YYYY-MM-DD') AS date, m.name, m."group",
