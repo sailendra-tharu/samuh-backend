@@ -4,6 +4,21 @@ import { tableToPdfBuffer } from '../../utils/pdfgenerator.ts';
 const text = (value: unknown) => String(value ?? '');
 const amount = (value: unknown) => Number(value ?? 0).toLocaleString('en-US');
 
+// Today's date and month in Nepal time
+const currentDate = () => {
+  const now = new Date();
+  const timeZone = 'Asia/Kathmandu';
+
+  return {
+    today: now.toLocaleDateString('en-CA', { timeZone }),
+    month: now.toLocaleDateString('en-US', {
+      timeZone,
+      month: 'long',
+      year: 'numeric',
+    }),
+  };
+};
+
 export const generateSavingReportService = async () => {
   const { rows } = await pool.query(`
     SELECT s.id, m.name, m."group", s.new_member, s.description,
@@ -13,14 +28,7 @@ export const generateSavingReportService = async () => {
     ORDER BY s.date ASC
   `);
 
-  const now = new Date();
-  const timeZone = 'Asia/Kathmandu';
-  const today = now.toLocaleDateString('en-CA', { timeZone });
-  const month = now.toLocaleDateString('en-US', {
-    timeZone,
-    month: 'long',
-    year: 'numeric',
-  });
+  const { today, month } = currentDate();
 
   return tableToPdfBuffer(
     `${month} Savings`,
@@ -56,17 +64,18 @@ export const generateSavingReportService = async () => {
 
 export const generateLoanReportService = async () => {
   const { rows } = await pool.query(`
-    SELECT l.id, to_char(l.date, 'YYYY-MM-DD') AS date, m.name, l.term,
-           l.status, l.renewal, l.renewal_paid, l.description,
-           l.principal_amount, l.fine, l.fine_paid, l.interest, l.emi,
-           l.paid_principal, l.remaining_principal
+    SELECT l.id, m.name, l.term, l.status, l.renewal, l.renewal_paid,
+           l.description, l.principal_amount, l.fine, l.fine_paid,
+           l.interest, l.emi, l.paid_principal, l.remaining_principal
     FROM loan l
     JOIN members m ON m.id = l.member_id
     ORDER BY l.date DESC, l.id DESC
   `);
 
+  const { today, month } = currentDate();
+
   return tableToPdfBuffer(
-    'Loan',
+    `${month} Loan`,
     [
       [
         'ID',
@@ -87,7 +96,7 @@ export const generateLoanReportService = async () => {
       ],
       ...rows.map((l) => [
         text(l.id),
-        text(l.date),
+        today,
         text(l.name),
         text(l.term),
         text(l.status),
