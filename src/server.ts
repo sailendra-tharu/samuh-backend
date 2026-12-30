@@ -9,6 +9,13 @@ const app = express();
 app.use(cors(corsOptions));
 app.use(express.json());
 
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'Backend is running',
+    timestamp: new Date().toISOString(),
+  });
+});
 app.use('/api', authRoutes);
 
 const PORT = Number(process.env.PORT) || 3000;
