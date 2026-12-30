@@ -11,22 +11,26 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get('/api/health/db', async (req, res) => {
-  const start = performance.now();
+  const results = [];
 
   try {
-    await pool.query('SELECT 1');
+    for (let i = 1; i <= 3; i++) {
+      const start = performance.now();
 
-    const duration = performance.now() - start;
+      await pool.query('SELECT 1');
 
-    res.status(200).json({
-      status: 'Database connected',
-      databaseTime: `${duration.toFixed(2)} ms`,
-    });
+      results.push({
+        query: i,
+        time: `${(performance.now() - start).toFixed(2)} ms`,
+      });
+    }
+
+    res.json(results);
   } catch (error) {
-    console.error('Database health check failed:', error);
+    console.error(error);
 
     res.status(500).json({
-      status: 'Database connection failed',
+      error: 'Database connection failed',
     });
   }
 });
