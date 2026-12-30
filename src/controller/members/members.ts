@@ -6,6 +6,10 @@ import {
   MembersService,
   UpdateMemberService,
 } from '../../service/members/members.ts';
+import {
+  getPaginationMeta,
+  getPaginationParams,
+} from '../../utils/pagination.ts';
 
 export const MembersController = async (req: Request, res: Response) => {
   try {
@@ -33,13 +37,22 @@ export const MembersController = async (req: Request, res: Response) => {
   }
 };
 
-export const MembersListController = async (_req: Request, res: Response) => {
+export const MembersListController = async (req: Request, res: Response) => {
   try {
-    const members = await MembersListService();
+    const pagination = getPaginationParams(req.query.page, req.query.limit);
+    if (!pagination) {
+      return res.status(400).json({
+        message:
+          'Invalid pagination parameters. page must be a positive integer and limit must be between 1 and 100.',
+      });
+    }
+
+    const result = await MembersListService(pagination);
 
     return res.status(200).json({
       message: 'Members fetched successfully',
-      data: members,
+      data: result.data,
+      pagination: getPaginationMeta(pagination, result.pagination.total),
     });
   } catch (error) {
     console.error('Members List Controller Error:', error);

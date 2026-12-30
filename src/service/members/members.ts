@@ -1,10 +1,21 @@
 import { pool } from '../../config/db.ts';
 import type { MembersInput } from '../../schema/members/members.ts';
 import type { MembersData } from '../../schema/members/members.ts';
+import type { PaginationParams } from '../../utils/pagination.ts';
 
-export const MembersListService = async () => {
-  const result = await pool.query('SELECT * FROM members');
-  return result.rows;
+export const MembersListService = async (pagination: PaginationParams) => {
+  const [result, countResult] = await Promise.all([
+    pool.query('SELECT * FROM members ORDER BY id DESC LIMIT $1 OFFSET $2', [
+      pagination.limit,
+      pagination.offset,
+    ]),
+    pool.query('SELECT COUNT(*)::int AS total FROM members'),
+  ]);
+
+  return {
+    data: result.rows,
+    pagination: { ...pagination, total: countResult.rows[0].total },
+  };
 };
 
 export const MembersService = async (data: MembersData) => {

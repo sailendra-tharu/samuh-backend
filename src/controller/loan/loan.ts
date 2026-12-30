@@ -1,5 +1,9 @@
 import type { Request, Response } from 'express';
 import { LoanSchema } from '../../schema/loan/loan.ts';
+import {
+  getPaginationMeta,
+  getPaginationParams,
+} from '../../utils/pagination.ts';
 
 import {
   DeleteLoanService,
@@ -46,11 +50,20 @@ export const LoanController = async (req: Request, res: Response) => {
 // GET ALL LOANS
 export const LoanListController = async (req: Request, res: Response) => {
   try {
-    const result = await LoanListService();
+    const pagination = getPaginationParams(req.query.page, req.query.limit);
+    if (!pagination) {
+      return res.status(400).json({
+        message:
+          'Invalid pagination parameters. page must be a positive integer and limit must be between 1 and 100.',
+      });
+    }
+
+    const result = await LoanListService(pagination);
 
     return res.status(200).json({
       message: 'Loans fetched successfully',
-      data: result,
+      data: result.data,
+      pagination: getPaginationMeta(pagination, result.pagination.total),
     });
   } catch (error: any) {
     return res.status(500).json({
@@ -63,6 +76,14 @@ export const LoanListController = async (req: Request, res: Response) => {
 // GET LOANS BY MEMBER ID
 export const LoanByMemberController = async (req: Request, res: Response) => {
   try {
+    const pagination = getPaginationParams(req.query.page, req.query.limit);
+    if (!pagination) {
+      return res.status(400).json({
+        message:
+          'Invalid pagination parameters. page must be a positive integer and limit must be between 1 and 100.',
+      });
+    }
+
     const member_id = Number(req.params.member_id);
 
     if (!Number.isInteger(member_id) || member_id <= 0) {
@@ -71,11 +92,12 @@ export const LoanByMemberController = async (req: Request, res: Response) => {
       });
     }
 
-    const result = await LoanByMemberService(member_id);
+    const result = await LoanByMemberService(member_id, pagination);
 
     return res.status(200).json({
       message: 'Member loans fetched successfully',
-      data: result,
+      data: result.data,
+      pagination: getPaginationMeta(pagination, result.pagination.total),
     });
   } catch (error: any) {
     return res.status(500).json({

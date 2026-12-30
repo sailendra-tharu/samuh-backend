@@ -8,6 +8,10 @@ import {
   UpdateSavingService,
   DeleteSavingService,
 } from '../../service/saving/saving.ts';
+import {
+  getPaginationMeta,
+  getPaginationParams,
+} from '../../utils/pagination.ts';
 
 // CREATE SAVING
 export const SavingController = async (req: Request, res: Response) => {
@@ -44,13 +48,22 @@ export const SavingController = async (req: Request, res: Response) => {
 };
 
 // GET ALL SAVINGS
-export const SavingListController = async (_req: Request, res: Response) => {
+export const SavingListController = async (req: Request, res: Response) => {
   try {
-    const savings = await SavingListService();
+    const pagination = getPaginationParams(req.query.page, req.query.limit);
+    if (!pagination) {
+      return res.status(400).json({
+        message:
+          'Invalid pagination parameters. page must be a positive integer and limit must be between 1 and 100.',
+      });
+    }
+
+    const result = await SavingListService(pagination);
 
     return res.status(200).json({
       message: 'Savings fetched successfully',
-      data: savings,
+      data: result.data,
+      pagination: getPaginationMeta(pagination, result.pagination.total),
     });
   } catch (error) {
     console.error('Saving List Controller Error:', error);
