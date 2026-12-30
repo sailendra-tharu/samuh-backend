@@ -6,9 +6,17 @@ export const pool = new Pool({
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
+
+  // Connection pool settings
+  max: 10,
+  min: 1,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
+
+  // Keep connections alive
+  keepAlive: true,
 });
 
-// Check database connection
 pool.on('connect', () => {
   console.log('PostgreSQL connected successfully');
 });
