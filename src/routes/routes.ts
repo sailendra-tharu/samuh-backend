@@ -20,6 +20,10 @@ import {
   UpdateLoanController,
 } from '../controller/loan/loan.ts';
 import { getDashboardController } from '../controller/dashboard/dashboard.ts';
+import {
+  generateLoanReport,
+  generateSavingReport,
+} from '../controller/generate/generate.ts';
 
 const router = express.Router();
 
@@ -42,5 +46,8 @@ router.post('/loan', LoanController);
 router.get('/loan', LoanListController);
 router.put('/loan/:id', UpdateLoanController);
 router.delete('/loan/:id', DeleteLoanController);
+
+router.get('/generate/saving-report', generateSavingReport);
+router.get('/generate/loan-report', generateLoanReport);
 
 export default router;
