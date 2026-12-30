@@ -1,23 +1,22 @@
-import puppeteer from 'puppeteer';
+import PDFDocument from 'pdfkit';
 
-export async function htmlToPdfBuffer(html: string): Promise<Uint8Array> {
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+export function tableToPdfBuffer(
+  title: string,
+  rows: string[][],
+  totals: string[]
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 40 });
+    const chunks: Buffer[] = [];
+
+    doc.on('data', (chunk) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.fontSize(18).text(title, { align: 'center' }).moveDown();
+    doc.fontSize(9).table({ data: rows });
+    doc.moveDown();
+    totals.forEach((line) => doc.text(line, { align: 'right' }));
+    doc.end();
   });
-
-  try {
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'load' });
-
-    const pdfBuffer = await page.pdf({
-      format: 'A4',
-      printBackground: true,
-      margin: { top: '20mm', right: '15mm', bottom: '20mm', left: '15mm' },
-    });
-
-    return pdfBuffer;
-  } finally {
-    await browser.close();
-  }
 }
