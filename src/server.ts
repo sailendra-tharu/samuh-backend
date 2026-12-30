@@ -10,6 +10,16 @@ const app = express();
 app.use(cors(corsOptions));
 app.use(express.json());
 
+app.get('/ping', (req, res) => res.send('ok'));
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    console.log(`${req.method} ${req.originalUrl} ${Date.now() - start}ms`);
+  });
+  next();
+});
+
 app.get('/api/health/db', async (req, res) => {
   const results = [];
 
