@@ -5,67 +5,53 @@ const text = (value: unknown) => String(value ?? '');
 const amount = (value: unknown) => Number(value ?? 0).toLocaleString('en-US');
 
 export const generateSavingReportService = async () => {
-  const client = await pool.connect();
+  const { rows } = await pool.query(`
+    SELECT s.id, m.name, m."group", s.new_member, s.description,
+           s.fine, s.fine_paid, s.payment, s.interest
+    FROM saving s
+    JOIN members m ON m.id = s.member_id
+    ORDER BY s.date ASC
+  `);
 
-  try {
-    await client.query('BEGIN');
+  const now = new Date();
+  const timeZone = 'Asia/Kathmandu';
+  const today = now.toLocaleDateString('en-CA', { timeZone });
+  const month = now.toLocaleDateString('en-US', {
+    timeZone,
+    month: 'long',
+    year: 'numeric',
+  });
 
-    const updated = await client.query(`
-  UPDATE saving
-  SET fine_paid = COALESCE(fine_paid, 0) + fine,
-      fine = 0
-  WHERE fine > 0
-`);
-    console.log('Fines moved:', updated.rowCount);
-
-    const { rows } = await client.query(`
-      SELECT s.id, to_char(s.date, 'YYYY-MM-DD') AS date, m.name, m."group",
-             s.new_member, s.description, s.fine, s.fine_paid,
-             s.payment, s.interest
-      FROM saving s
-      JOIN members m ON m.id = s.member_id
-      ORDER BY s.date ASC
-    `);
-
-    const pdf = await tableToPdfBuffer(
-      'Savings',
+  return tableToPdfBuffer(
+    `${month} Savings`,
+    [
       [
-        [
-          'ID',
-          'Date',
-          'Name',
-          'Group',
-          'New member',
-          'Description',
-          'Fine',
-          'Fine paid',
-          'Payment',
-          'Interest',
-        ],
-        ...rows.map((s) => [
-          text(s.id),
-          text(s.date),
-          text(s.name),
-          text(s.group),
-          amount(s.new_member),
-          text(s.description),
-          amount(s.fine),
-          amount(s.fine_paid),
-          amount(s.payment),
-          amount(s.interest),
-        ]),
+        'ID',
+        'Date',
+        'Name',
+        'Group',
+        'New member',
+        'Description',
+        'Fine',
+        'Fine paid',
+        'Payment',
+        'Interest',
       ],
-      [50, 65, '*', 65, 65, '*', 50, 60, 65, 55]
-    );
-
-    await client.query('COMMIT');
-    return pdf;
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+      ...rows.map((s) => [
+        text(s.id),
+        today,
+        text(s.name),
+        text(s.group),
+        amount(s.new_member),
+        text(s.description),
+        amount(s.fine),
+        amount(s.fine_paid),
+        amount(s.payment),
+        amount(s.interest),
+      ]),
+    ],
+    [50, 65, '*', 65, 65, '*', 50, 60, 65, 55]
+  );
 };
 
 export const generateLoanReportService = async () => {
