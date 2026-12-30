@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc && puppeteer browsers install chrome",
+    "build": "tsc",
     "start": "node dist/server.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
