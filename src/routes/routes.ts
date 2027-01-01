@@ -19,7 +19,10 @@ import {
   LoanListController,
   UpdateLoanController,
 } from '../controller/loan/loan.ts';
-import { getDashboardController } from '../controller/dashboard/dashboard.ts';
+import {
+  getDashboardController,
+  getDashboardChartController,
+} from '../controller/dashboard/dashboard.ts';
 import {
   DeleteInvestmentController,
   InvestmentController,
@@ -45,6 +48,7 @@ router.post('/register', RegisterController);
 router.post('/login', LoginController);
 
 router.get('/dashboard', getDashboardController);
+router.get('/dashboard/charts', getDashboardChartController);
 
 router.get('/members', MembersListController);
 router.post('/members', MembersController);
