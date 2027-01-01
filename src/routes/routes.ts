@@ -21,9 +21,11 @@ import {
 } from '../controller/loan/loan.ts';
 import { getDashboardController } from '../controller/dashboard/dashboard.ts';
 import {
-  generateLoanReport,
-  generateSavingReport,
-} from '../controller/generate/generate.ts';
+  DeleteInvestmentController,
+  InvestmentController,
+  InvestmentListController,
+  UpdateInvestmentController,
+} from '../controller/investment/investment.ts';
 
 const router = express.Router();
 
@@ -47,7 +49,9 @@ router.get('/loan', LoanListController);
 router.put('/loan/:id', UpdateLoanController);
 router.delete('/loan/:id', DeleteLoanController);
 
-router.get('/generate/saving-report', generateSavingReport);
-router.get('/generate/loan-report', generateLoanReport);
+router.post('/investment', InvestmentController);
+router.get('/investment', InvestmentListController);
+router.put('/investment/:id', UpdateInvestmentController);
+router.delete('/investment/:id', DeleteInvestmentController);
 
 export default router;
