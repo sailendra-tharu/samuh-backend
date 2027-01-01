@@ -27,7 +27,8 @@ export const getDashboardService = async () => {
             + COALESCE(SUM(interest), 0)
        FROM loan) AS loan_profit,
       (SELECT COALESCE(SUM("return"), 0) FROM investment) AS investment_return,
-      (SELECT COALESCE(SUM(amount), 0) FROM profit) AS profit_amount
+      (SELECT COALESCE(SUM(amount), 0) FROM profit) AS profit_amount,
+      (SELECT COALESCE(SUM(amount), 0) FROM loss) AS loss_amount
     FROM latest_member_loans
   `);
 
@@ -49,5 +50,6 @@ export const getDashboardService = async () => {
     outstandingLoan: data.remaining_loan,
     investmentFunds: data.investment_funds,
     totalProfit,
+    totalLoss: data.loss_amount,
   };
 };
