@@ -26,6 +26,18 @@ import {
   InvestmentListController,
   UpdateInvestmentController,
 } from '../controller/investment/investment.ts';
+import {
+  DeleteProfitController,
+  ProfitController,
+  ProfitListController,
+  UpdateProfitController,
+} from '../controller/profit/profit.ts';
+import {
+  DeleteLossController,
+  LossController,
+  LossListController,
+  UpdateLossController,
+} from '../controller/loss/loss.ts';
 
 const router = express.Router();
 
@@ -53,5 +65,15 @@ router.post('/investment', InvestmentController);
 router.get('/investment', InvestmentListController);
 router.put('/investment/:id', UpdateInvestmentController);
 router.delete('/investment/:id', DeleteInvestmentController);
+
+router.post('/profit', ProfitController);
+router.get('/profit', ProfitListController);
+router.put('/profit/:id', UpdateProfitController);
+router.delete('/profit/:id', DeleteProfitController);
+
+router.post('/loss', LossController);
+router.get('/loss', LossListController);
+router.put('/loss/:id', UpdateLossController);
+router.delete('/loss/:id', DeleteLossController);
 
 export default router;
